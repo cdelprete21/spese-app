@@ -1,0 +1,63 @@
+/* Colori del tema chiaro e scuro */
+:root {
+  --bg: #f2f2f7;
+  --card: #fff;
+  --ink: #000;
+  --mute: #6c6c70;
+  --line: #d1d1d6;
+  --acc: #007aff;
+  --in: #248a3d;
+  --out: #d70015;
+  --warn: #b25000;
+  --glass: rgb(249 249 249 / .8);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000;
+    --card: #1c1c1e;
+    --ink: #fff;
+    --mute: #98989f;
+    --line: #38383a;
+    --acc: #0a84ff;
+    --in: #30d158;
+    --out: #ff453a;
+    --warn: #ff9f0a;
+    --glass: rgb(22 22 23 / .8);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px -apple-system, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1 { font-size: 34px; margin: 0 4px 14px; }
+h2 { font-size: 20px; margin: 0 4px 8px; }
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Contenuto centrato, con spazio per la tacca e per la barra in basso */
+main {
+  max-width: 600px;
+  margin: 0 auto;
+  padding:
+    calc(env(safe-area-inset-top) + 24px)
+    calc(env(safe-area-inset-right) + 16px)
+    calc(env(safe-area-inset-bottom) + 80px)
+    calc(env(safe-area-inset-left) + 16px);
+}

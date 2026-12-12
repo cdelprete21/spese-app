@@ -1,0 +1,44 @@
+.placeholder { padding: 14px; }
+
+/* Riepilogo: anello con saldo, entrate e uscite */
+.overview { padding: 16px; text-align: center; }
+.overview-totals { display: flex; }
+.overview-totals > div { flex: 1; }
+.income { color: var(--in); }
+.expense { color: var(--out); }
+
+.ring { width: 190px; height: 190px; }
+.ring text { text-anchor: middle; }
+.ring-label { fill: var(--mute); font-size: 11px; }
+.ring-value { fill: var(--ink); font-weight: 700; }
+
+/* Dettaglio categoria */
+.back { display: inline-block; margin: 0 4px 8px; color: var(--acc); text-decoration: none; }
+.caption { margin: 0 14px 6px; }
+
+/* Budget: arancione dall'80% del limite, rosso dal 100% */
+.row.near { --level: var(--warn); }
+.row.over { --level: var(--out); }
+.row:is(.near, .over) .row-body,
+.row:is(.near, .over) .row-body .muted { color: var(--level); font-weight: 600; }
+.alert-badge { background: var(--level); }
+.alert-text { font-size: 13px; font-weight: 400; }
+
+/* Andamento */
+.chart, .compare { padding: 14px; }
+.bars { display: flex; gap: 10px; margin-top: 10px; }
+.bar { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 4px; text-align: center; }
+.bar-value { font-size: 11px; color: var(--mute); min-height: 14px; }
+.bar-track { height: 110px; display: flex; align-items: flex-end; }
+.bar-track span { width: 100%; border-radius: 6px; }
+.bar-label { font-size: 13px; color: var(--mute); border-radius: 8px; padding: 2px 0; }
+.bar[aria-pressed="true"] .bar-label { background: var(--bg); color: var(--ink); font-weight: 600; }
+.compare-total { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 4px 0; }
+.compare-total b { font-size: 28px; }
+.delta { font-size: 13px; text-align: right; white-space: nowrap; }
+
+/* Obiettivi */
+.goal { display: block; padding: 14px; color: inherit; text-decoration: none; }
+.goal-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; overflow-wrap: anywhere; }
+.progress { height: 8px; margin: 10px 0; border-radius: 4px; background: var(--line); }
+.progress span { display: block; height: 8px; border-radius: 4px; }

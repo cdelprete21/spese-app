@@ -2,6 +2,7 @@
 // I versamenti non contano come uscite nel saldo del mese.
 import { get, getAll, getAllByIndex, put, remove, transaction } from '../db.js';
 import { addMonths, monthKey } from '../utils/dates.js';
+import { totals } from './movements.js';
 
 export const listGoals = async () => (await getAll('goals')).sort((a, b) => a.createdAt - b.createdAt);
 export const getGoal = (id) => get('goals', id);
@@ -26,6 +27,14 @@ export async function deleteGoal(id) {
 }
 
 export const saved = (entries) => entries.reduce((sum, entry) => sum + entry.amount, 0);
+
+// Soldi che si possono ancora versare: entrate meno uscite di tutti i mesi fino a questo,
+// meno quanto è già in tutti gli obiettivi. Può essere negativo se poi si è speso di più.
+export async function availableToSave(today = new Date()) {
+  const [movements, entries] = await Promise.all([getAll('movements'), listAllEntries()]);
+  const current = monthKey(today);
+  return totals(movements.filter((m) => m.month <= current)).balance - saved(entries);
+}
 
 // Quanto mettere da parte al mese per arrivare in tempo (contando il mese corrente)
 export function monthlyNeed(goal, total, today = new Date()) {

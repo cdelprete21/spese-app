@@ -1,4 +1,4 @@
-import { deleteEntry, deleteGoal, getGoal, listAllEntries, listEntries, listGoals, monthlyNeed, saved, saveEntry } from '../data/goals.js';
+import { availableToSave, deleteEntry, deleteGoal, getGoal, listAllEntries, listEntries, listGoals, monthlyNeed, saved, saveEntry } from '../data/goals.js';
 import { openEntryForm, openGoalForm } from '../ui/goal-forms.js';
 import { icon } from '../ui/icon.js';
 import { bindSwipeList, swipeRow } from '../ui/movement-list.js';
@@ -24,12 +24,13 @@ function progress(goal, total) {
 }
 
 async function renderList(root) {
-  const [goals, entries] = await Promise.all([listGoals(), listAllEntries()]);
+  const [goals, entries, available] = await Promise.all([listGoals(), listAllEntries(), availableToSave()]);
   root.innerHTML = `
     <header class="header">
       <h1>Obiettivi</h1>
       <button class="plus" type="button" aria-label="Nuovo obiettivo">${icon('plus')}</button>
     </header>
+    <div class="muted caption">Disponibile da versare: ${formatMoney(Math.max(0, available))}</div>
     ${goals.length
       ? goals.map((goal) => `<a class="group goal" href="#goals/${encodeURIComponent(goal.id)}">${progress(goal, saved(entries.filter((e) => e.goalId === goal.id)))}</a>`).join('')
       : '<div class="group placeholder muted">Nessun obiettivo. Tocca + per crearne uno.</div>'}`;
@@ -37,7 +38,7 @@ async function renderList(root) {
 }
 
 async function renderDetail(root, id) {
-  const [goal, entries] = await Promise.all([getGoal(id), listEntries(id)]);
+  const [goal, entries, available] = await Promise.all([getGoal(id), listEntries(id), availableToSave()]);
   if (!goal) { location.replace('#goals'); return; }
   const total = saved(entries);
 
@@ -55,7 +56,7 @@ async function renderDetail(root, id) {
         </span>`)).join('')}</div>` : ''}
     <button type="button" class="group danger" data-delete>Elimina obiettivo</button>`;
 
-  root.querySelector('[data-add]').onclick = () => openEntryForm(goal, total);
+  root.querySelector('[data-add]').onclick = () => openEntryForm(goal, total, available);
   root.querySelector('[data-edit]').onclick = () => openGoalForm(goal);
   root.querySelector('[data-delete]').onclick = async () => {
     if (!confirm(`Eliminare "${goal.name}" e tutti i suoi versamenti?`)) return;

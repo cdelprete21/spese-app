@@ -1,6 +1,6 @@
 // Service worker: tiene una copia di tutti i file per usare l'app senza rete.
 // A OGNI modifica pubblicata aumenta VERSION, altrimenti l'iPhone continua a usare la copia vecchia.
-const VERSION = 'spese-v2';
+const VERSION = 'spese-v3';
 
 const FILES = [
   './',

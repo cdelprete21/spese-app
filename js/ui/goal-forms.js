@@ -70,7 +70,9 @@ export function openGoalForm(goal = null) {
 }
 
 // total: quanto c'è ora nell'obiettivo (non si può prelevare di più)
-export function openEntryForm(goal, total) {
+// available: soldi non ancora messi da parte (non si può versare di più)
+export function openEntryForm(goal, total, available) {
+  const canDeposit = Math.max(0, available);
   const signed = (elements) => (parseAmount(elements.amount.value) ?? 0) * (elements.sign.value === 'out' ? -1 : 1);
   const form = formSheet(escapeHtml(goal.name), `
     <div class="group segmented">
@@ -82,13 +84,30 @@ export function openEntryForm(goal, total) {
       ${field('#ff3b30', 'calendar', 'Data', `<input type="date" name="date" value="${dayKey()}">`)}
       ${field('#8e8e93', 'note', 'Nota', '<input type="text" name="note" placeholder="Facoltativa" maxlength="80" autocomplete="off">')}
     </div>
-    <div class="muted caption">Disponibili: ${formatMoney(total)}</div>`,
-  (elements) => signed(elements) !== 0 && elements.date.value && total + signed(elements) >= 0,
+    <div class="muted caption" data-limit aria-live="polite"></div>`,
+  (elements) => {
+    const amount = signed(elements);
+    return amount !== 0 && elements.date.value && amount <= canDeposit && total + amount >= 0;
+  },
   (elements) => saveEntry({
     goalId: goal.id,
     amount: signed(elements),
     date: elements.date.value,
     note: elements.note.value.trim(),
   }));
+
+  // Dice quanto si può versare o prelevare, e in rosso perché "Salva" è spento
+  const hint = form.querySelector('[data-limit]');
+  function explain() {
+    const out = form.elements.sign.value === 'out';
+    const max = out ? total : canDeposit;
+    const tooMuch = Math.abs(signed(form.elements)) > max;
+    hint.classList.toggle('expense', tooMuch);
+    if (tooMuch) hint.textContent = `Puoi ${out ? 'prelevare' : 'versare'} al massimo ${formatMoney(max)}`;
+    else hint.textContent = out ? `Nell'obiettivo: ${formatMoney(total)}` : `Disponibili da versare: ${formatMoney(canDeposit)}`;
+  }
+  explain();
+  form.addEventListener('input', explain);
+  form.addEventListener('change', explain);
   form.elements.amount.focus();
 }
